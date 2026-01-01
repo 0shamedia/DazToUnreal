@@ -25,6 +25,13 @@ UAnimBlueprint* FDazToUnrealMorphs::CreateJointControlAnimation(TSharedPtr<FJson
 		const FString PackageName = FPackageName::ObjectPathToPackageName(Folder) / AssetName;
 		const FString ObjectName = FPackageName::ObjectPathToObjectName(PackageName);
 
+		// Check if blueprint already exists - if so, return it instead of crashing
+		UAnimBlueprint* ExistingBlueprint = LoadObject<UAnimBlueprint>(nullptr, *PackageName);
+		if (ExistingBlueprint)
+		{
+			return ExistingBlueprint;
+		}
+
 		// Create the new blueprint next to the SkeletalMesh and get the AnimInstance from it.
 #if ENGINE_MAJOR_VERSION == 4 && ENGINE_MINOR_VERSION < 26
 		UPackage* NewPackage = CreatePackage(nullptr, *PackageName);
